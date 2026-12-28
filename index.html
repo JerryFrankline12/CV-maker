@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CV Maker Pro</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#eee}
+header{background:#111;color:#fff;padding:15px;text-align:center}
+.container{display:flex;gap:20px;padding:20px;flex-wrap:wrap;align-items:flex-start}
+.form,.preview{background:#fff;padding:20px;border-radius:10px;flex:1;min-width:330px}
+label{font-weight:bold;display:block;margin-top:12px}
+input,textarea,select{width:100%;padding:10px;margin-top:5px;border:1px solid #ccc;border-radius:6px}
+button{padding:11px;border:0;border-radius:6px;cursor:pointer;font-weight:bold;margin-top:10px}
+.download{background:#0a7a42;color:#fff;width:100%}
+.add{background:#111;color:#fff;width:100%}
+.sample{background:#f59e0b;color:#fff;width:49%}
+.clear{background:#dc2626;color:#fff;width:49%}
+.preview{--main:#0a7a42}
+.top{display:flex;gap:15px;align-items:center}
+.top img{width:110px;height:110px;object-fit:cover;border-radius:50%;display:none;border:3px solid var(--main)}
+.preview h1{margin:0;color:var(--main)}
+.preview h3{border-bottom:2px solid var(--main);color:var(--main);padding-bottom:5px;margin-top:20px}
+.item{margin-bottom:12px}
+.item b{font-size:16px}
+.date{color:#666;font-size:14px}
+@media print{header,.form{display:none}body{background:#fff}.container{padding:0}}
+</style>
+</head>
+<body>
+<header><h2>CV Maker Pro</h2></header>
+
+<div class="container">
+<div class="form">
+  <label>Theme Color</label>
+  <select id="theme" onchange="updateCV()">
+    <option value="#0a7a42">Green</option>
+    <option value="#2563eb">Blue</option>
+    <option value="#7c3aed">Purple</option>
+    <option value="#dc2626">Red</option>
+    <option value="#111111">Black</option>
+  </select>
+
+  <label>Profile Photo</label>
+  <input type="file" accept="image/*" onchange="loadPhoto(event)">
+
+  <label>Full Name</label><input id="name" oninput="updateCV()">
+  <label>Job Title</label><input id="title" oninput="updateCV()">
+  <label>Email</label><input id="email" oninput="updateCV()">
+  <label>Phone</label><input id="phone" oninput="updateCV()">
+  <label>Location</label><input id="location" oninput="updateCV()">
+  <label>About Me</label><textarea id="about" rows="4" oninput="updateCV()"></textarea>
+  <label>Skills (comma separated)</label><input id="skills" oninput="updateCV()">
+  <label>Languages (comma separated)</label><input id="languages" oninput="updateCV()">
+
+  <h3>Experience</h3>
+  <div id="expForm"></div>
+  <button class="add" onclick="addExp()">+ Add Experience</button>
+
+  <h3>Education</h3>
+  <div id="eduForm"></div>
+  <button class="add" onclick="addEdu()">+ Add Education</button>
+
+  <label>Referees</label>
+  <textarea id="referees" rows="3" placeholder="Name - Phone" oninput="updateCV()"></textarea>
+
+  <button class="sample" onclick="fillSample()">Fill Sample</button>
+  <button class="clear" onclick="clearAll()">Clear</button>
+  <button class="download" onclick="window.print()">Download / Print PDF</button>
+</div>
+
+<div class="preview" id="cv">
+  <div class="top">
+    <img id="photo">
+    <div>
+      <h1 id="p-name">Your Name</h1>
+      <p><b id="p-title">Job Title</b></p>
+      <p><span id="p-email"></span><br><span id="p-phone"></span><br><span id="p-location"></span></p>
+    </div>
+  </div>
+
+  <h3>About Me</h3><p id="p-about"></p>
+  <h3>Skills</h3><ul id="p-skills"></ul>
+  <h3>Experience</h3><div id="p-exp"></div>
+  <h3>Education</h3><div id="p-edu"></div>
+  <h3>Languages</h3><p id="p-languages"></p>
+  <h3>Referees</h3><p id="p-referees" style="white-space:pre-line"></p>
+</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+
+function loadPhoto(e){
+  const file=e.target.files[0]; if(!file)return;
+  const reader=new FileReader();
+  reader.onload=()=>{ $('photo').src=reader.result; $('photo').style.display='block'; save(); };
+  reader.readAsDataURL(file);
+}
+function addExp(job='',company='',date='',desc=''){
+  const div=document.createElement('div');
+  div.innerHTML=`<input class="exp-job" placeholder="Job Title" value="${job}" oninput="updateCV()">
+  <input class="exp-company" placeholder="Company" value="${company}" oninput="updateCV()">
+  <input class="exp-date" placeholder="2023 - 2026" value="${date}" oninput="updateCV()">
+  <textarea class="exp-desc" placeholder="What did you do?" oninput="updateCV()">${desc}</textarea><hr>`;
+  $('expForm').appendChild(div); updateCV();
+}
+function addEdu(school='',course='',date=''){
+  const div=document.createElement('div');
+  div.innerHTML=`<input class="edu-school" placeholder="School" value="${school}" oninput="updateCV()">
+  <input class="edu-course" placeholder="Course / Certificate" value="${course}" oninput="updateCV()">
+  <input class="edu-date" placeholder="2020 - 2024" value="${date}" oninput="updateCV()"><hr>`;
+  $('eduForm').appendChild(div); updateCV();
+}
+function list(id,text){
+  $(id).innerHTML='';
+  text.split(',').forEach(x=>{ if(x.trim()) $(id).innerHTML+=`<li>${x.trim()}</li>`; });
+}
+function updateCV(){
+  $('cv').style.setProperty('--main',$('theme').value);
+  $('p-name').textContent=$('name').value||'Your Name';
+  $('p-title').textContent=$('title').value||'Job Title';
+  $('p-email').textContent=$('email').value;
+  $('p-phone').textContent=$('phone').value;
+  $('p-location').textContent=$('location').value;
+  $('p-about').textContent=$('about').value;
+  $('p-languages').textContent=$('languages').value;
+  $('p-referees').textContent=$('referees').value;
+  list('p-skills',$('skills').value);
+
+  $('p-exp').innerHTML='';
+  document.querySelectorAll('.exp-job').forEach((_,i)=>{
+    const job=document.querySelectorAll('.exp-job')[i].value;
+    if(job) $('p-exp').innerHTML+=`<div class="item"><b>${job}</b> - ${document.querySelectorAll('.exp-company')[i].value}<br><span class="date">${document.querySelectorAll('.exp-date')[i].value}</span><p>${document.querySelectorAll('.exp-desc')[i].value}</p></div>`;
+  });
+
+  $('p-edu').innerHTML='';
+  document.querySelectorAll('.edu-school').forEach((_,i)=>{
+    const school=document.querySelectorAll('.edu-school')[i].value;
+    if(school) $('p-edu').innerHTML+=`<div class="item"><b>${school}</b><br>${document.querySelectorAll('.edu-course')[i].value}<br><span class="date">${document.querySelectorAll('.edu-date')[i].value}</span></div>`;
+  });
+  save();
+}
+function save(){
+  const data={};
+  ['theme','name','title','email','phone','location','about','skills','languages','referees'].forEach(id=>data[id]=$(id).value);
+  data.photo=$('photo').src;
+  localStorage.setItem('cvData',JSON.stringify(data));
+}
+function load(){
+  const data=JSON.parse(localStorage.getItem('cvData')||'{}');
+  Object.keys(data).forEach(id=>{ if($(id)) $(id).value=data[id]; });
+  if(data.photo){ $('photo').src=data.photo; $('photo').style.display='block'; }
+}
+function fillSample(){
+  $('name').value='John Kamau'; $('title').value='Web Developer';
+  $('email').value='john@gmail.com'; $('phone').value='0712 345 678';
+  $('location').value='Nairobi, Kenya';
+  $('about').value='Hardworking developer who builds websites with HTML, CSS and JavaScript.';
+  $('skills').value='HTML, CSS, JavaScript, Customer Service';
+  $('languages').value='English, Kiswahili';
+  $('referees').value='Available on request';
+  updateCV();
+}
+function clearAll(){ localStorage.removeItem('cvData'); location.reload(); }
+
+load(); addExp(); addEdu(); updateCV();
+</script>
+</body>
+</html>
